@@ -467,8 +467,8 @@ function rToday(){
  const i=KEYS.indexOf(tk),tday=typeof allExp==="function"?allExp().filter(e=>e.date===tk).reduce((s,e)=>s+myShare(e),0):0;
  const prevK=KEYS[i-1],nextK=KEYS[i+1],shortT=k=>{const t=DAYS[k].cls&&T.school.notes[k]?T.school.notes[k].split(" (")[0]:DAYS[k].cls?"Class day":DAYS[k].p;return t.length>26?t.slice(0,25).trim()+"…":t};
  const LET={ic:"IC",os:"OS",tk:"TK",se:"SE",je:"JE",hm:"SG"},cap=PH[dkey(tk)];
- $("#v-today").innerHTML=`<div class="hero3">${dpic(tk)}<div class="ov"></div><div class="wx" id="wx"></div><div class="hd wrap">${pre?"Starts":"Today,"} ${fmt(tk)}</div></div>
- <div class="wrap"><div class="eki" style="--lc:var(--${leg.k})"><div class="ek-top"><span class="ek-num" aria-label="Day ${n} of ${KEYS.length}"><i>${LET[leg.k]||""}</i>${String(n).padStart(2,"0")}</span><span class="ek-nm"><b lang="${leg.cc==="JP"?"ja":"ko"}">${esc(leg.loc||leg.n)}</b><span>${esc(leg.n)}</span></span></div><div class="ek-band"></div>
+ $("#v-today").innerHTML=`<div class="hero3">${dpic(tk)}<div class="ov"></div><div class="wx" id="wx"></div><div class="hd wrap">${pre?"Starts "+fmt(tk):fmt(tk)}</div></div>
+ <div class="wrap"><div class="eki" style="--lc:var(--${leg.k})"><div class="ek-top"><span class="ek-num" aria-label="Day ${n} of ${KEYS.length}"><i>${LET[leg.k]||""}</i>${String(n).padStart(2,"0")}</span><span class="ek-nm"><b lang="${leg.cc==="JP"?"ja":"ko"}">${esc(leg.loc||leg.n)}</b><span>${esc(leg.n)}${prevK&&DAYS[prevK].l!==d.l&&LN[DAYS[prevK].l]?`, arriving from ${esc(LN[DAYS[prevK].l])}`:""}</span></span></div><div class="ek-band"></div>
  <div class="ek-nb">${prevK?`<button type="button" data-goday="${prevK}"><span class="ar">◀</span><span><b>${fmt(prevK).slice(0,6)}</b>${esc(shortT(prevK))}</span></button>`:`<span></span>`}${nextK?`<button type="button" data-goday="${nextK}"><span><b>${fmt(nextK).slice(0,6)}</b>${esc(shortT(nextK))}</span><span class="ar">▶</span></button>`:`<span></span>`}</div></div>
  <h2 class="dtitle">${esc(post?"Welcome home":d.p)}</h2><p class="dsub">Day ${n} of ${KEYS.length}${cap?`. Photo: ${esc(cap.t)}`:""}</p></div>
  <div class="wrap lift">${window.claude&&window.claude.use?`<button type="button" class="askbar" data-act="ask:"><span class="spark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z"/><path d="M9.6 8.2a2.4 2.4 0 1 1 3.2 2.3c-.5.2-.8.6-.8 1.1v.3M12 14.2v.1"/></svg></span><span>Ask about today, tickets, money…</span></button>`:""}${alertsHTML()}${nxt||tonight?`<div class="card glance">${nxt}${tonight}</div>`:""}
@@ -903,18 +903,19 @@ button,.btn{border-radius:10px}
 .hero3 .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,0) 38%)}
 .hero3 .hd{position:absolute;left:0;right:0;top:12px;color:#fff;font-size:15px;font-weight:650;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .hero3 .wx{top:10px}
-.eki{position:relative;z-index:2;margin-top:-58px;background:#fff;color:#18202c;border-radius:4px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 30px rgba(10,20,40,.16)}
-.ek-top{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;padding:14px 16px 12px}
-.ek-num{width:54px;height:54px;border:4.5px solid var(--lc);border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 21px/1 var(--fd);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.ek-num i{font-style:normal;font-size:13px;font-weight:800;line-height:1;margin-bottom:2px;color:#18202c}
+.eki{position:relative;z-index:2;margin-top:-58px;background:light-dark(#fff,#1d232c);color:var(--ink);border-radius:4px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 30px rgba(10,20,40,.16)}
+.ek-top{display:flex;align-items:center;justify-content:center;gap:16px;padding:16px 16px 12px}
+.ek-num{flex:none;width:54px;height:54px;border:4.5px solid var(--lc);border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 21px/1 var(--fd);font-variant-numeric:tabular-nums;letter-spacing:-.02em;background:light-dark(#fff,#1d232c)}
+.ek-num i{font-style:normal;font-size:13px;font-weight:800;line-height:1;margin-bottom:2px}
 .ek-nm b{display:block;font:700 clamp(36px,11vw,50px)/1 var(--fj);letter-spacing:.06em}
-.ek-nm span{display:block;font:600 16px/1.2 var(--fd);color:#4d5666;margin-top:5px;letter-spacing:.01em}
+.ek-nm span{display:block;font:600 15px/1.25 var(--fd);color:var(--mute);margin-top:5px}
 .ek-band{height:11px;background:var(--lc)}
-.ek-nb{display:grid;grid-template-columns:1fr 1fr;border-top:0}
-.ek-nb button{border:0;border-radius:0;background:none;color:#4d5666;min-height:50px;padding:6px 12px;justify-content:flex-start;align-items:center;gap:8px;text-align:left;font-size:12.5px;line-height:1.25;font-weight:500}
-.ek-nb button:last-child{justify-content:flex-end;text-align:right;border-left:1px solid #e4e6ea}
-.ek-nb b{display:block;color:#18202c;font-size:13.5px;font-weight:700}
+.ek-nb{display:grid;grid-template-columns:1fr 1fr}
+.ek-nb button{border:0;border-radius:0;background:none;color:var(--mute);min-height:50px;padding:6px 12px;justify-content:flex-start;align-items:center;gap:8px;text-align:left;font-size:12.5px;line-height:1.25;font-weight:500}
+.ek-nb button:last-child{justify-content:flex-end;text-align:right;border-left:1px solid var(--line)}
+.ek-nb b{display:block;color:var(--ink);font-size:13.5px;font-weight:700}
 .ek-nb .ar{color:var(--lc);font-size:11px;flex:none}
+.hero3 .wx{left:auto!important;right:12px;top:10px}
 .dtitle{font:700 27px/1.14 var(--fd);letter-spacing:-.022em;margin:20px 0 4px;text-wrap:balance}
 .dsub{margin:0 0 16px;color:var(--mute);font-size:13.5px}
 /* ask: a plain field, no sparkle */
@@ -952,8 +953,8 @@ button,.btn{border-radius:10px}
 /* sheets */
 .sheet .pn{border-radius:16px 16px 0 0}
 @media (min-width:800px){.hero3{max-width:728px;margin:8px auto 0;border-radius:6px;height:300px}.eki{margin-top:-64px}}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .eki{box-shadow:0 0 0 1px #2a313b}}
-:root[data-theme=dark] .eki{box-shadow:0 0 0 1px #2a313b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .eki{box-shadow:0 0 0 1px #2c333e,0 10px 30px rgba(0,0,0,.4)}}
+:root[data-theme=dark] .eki{box-shadow:0 0 0 1px #2c333e,0 10px 30px rgba(0,0,0,.4)}
 </style>
 </body>
 </html>
