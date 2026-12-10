@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Winter Trip">
-<meta name="theme-color" content="#141821">
+<meta name="theme-color" content="#0a0e19">
 <title>Haziq's Winter Trip</title>
 <meta name="claude:search" content="A phone-first personal travel app for a six-week winter trip through Incheon, Osaka, Tokyo, Seoul and Jeju. Bottom tabs for Today, Plan, Tickets, Places and More; it shows today's schedule, a ticket wallet with QR codes and booking references, taxi address cards in local script, a day planner with photos and an SOS sheet, like a travel itinerary or wallet app.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -253,11 +253,11 @@ details.day2 .dbody{padding:2px 16px 16px}details.wkg .gin{padding:0 10px 10px}d
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="bd" data-close></div><div class="pn"><button class="x" type="button" data-close aria-label="Close">✕</button><div class="grab"></div><div id="sheetBody"></div></div></div>
 
 <style>
-#lock{position:fixed;inset:0;z-index:90;background:#18202c;color:#fff;display:none;align-items:center;justify-content:center;padding:24px}
+#lock{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 80% at 50% 0%,#2a1430 0%,#0a0e19 60%);color:#fff;display:none;align-items:center;justify-content:center;padding:24px}
 #lock.on{display:flex}#lock .box{width:min(100%,360px);text-align:center}
 #lock input{background:#232935;color:#fff;border-color:#3a4252;text-align:center;font-size:18px;margin:18px 0 10px}
 #lock .err{color:#ff8a80;min-height:22px;font-size:14px;margin-top:8px}#pkBtn[hidden]{display:none}
-#lock .lk-sign{display:inline-flex;flex-direction:column;align-items:center;background:#fff;color:#18202c;border-radius:4px;padding:14px 26px 0;overflow:hidden;margin-bottom:18px}#lock .lk-sign b{font:700 44px/1 var(--fj)}#lock .lk-sign span{font:700 15px var(--fd);margin:6px 0 10px}#lock .lk-sign::after{content:"";display:block;height:8px;width:calc(100% + 52px);background:#0090d2}
+#lock .lk-sign{display:flex;flex-direction:column;align-items:center;margin-bottom:16px}#lock .lk-sign b{font:800 64px/1 var(--fj);color:#fff;text-shadow:0 0 34px rgba(255,79,163,.7)}#lock .lk-sign span{font:800 30px var(--fd);letter-spacing:-.03em;margin-top:10px}
 </style>
 <div id="lock"><form class="box" id="lockForm"><div class="lk-sign"><b>冬</b><span>Winter trip</span></div><p style="opacity:.75;margin:6px 0 0">This trip is private. Enter the passcode to open it on this device.</p><input id="pass" type="password" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode"><button class="btn pri" type="submit" style="width:100%;background:#fff;color:#141821;border-color:#fff">Unlock</button><button class="btn" type="button" id="pkBtn" hidden style="width:100%;margin-top:10px;background:none;color:#fff;border-color:#fff">Unlock with Face ID</button><div class="err" id="lockErr"></div></form></div>
 
@@ -385,7 +385,7 @@ let plans=store.get("hz2-plans",{}),been=store.get("hz2-been",{}),mine=store.get
 
 /* media + photos */
 const med=n=>MEDIA[n]||"";
-const pic=(k,l)=>PH[k]?`<img class="pic" src="img/${k}.jpg" alt="${esc(PH[k].t)}" loading="lazy" decoding="async">`:`<div class="pic" style="width:100%;height:100%;background:linear-gradient(180deg,transparent 60%,rgba(255,255,255,.22) 60% 67%,transparent 67%),var(--${l})"></div>`;
+const pic=(k,l)=>PH[k]?`<img class="pic" src="img/${k}.jpg" alt="${esc(PH[k].t)}" loading="lazy" decoding="async">`:`<div class="pic" style="width:100%;height:100%;--pc:var(--${l})"></div>`;
 const hpic=l=>pic("h-"+(PH["h-"+l]?l:"ic"),l);
 const dkey=k=>{const d=DAYS[k];return d&&d.img&&PH[d.img]?d.img:("h-"+(PH["h-"+(d?d.l:"ic")]?d.l:"ic"))};
 const dpic=k=>pic(dkey(k),DAYS[k]?DAYS[k].l:"ic");
@@ -461,22 +461,22 @@ function rToday(){
  const now=Date.now(),nx=timed.find(o=>new Date(o.e.at).getTime()>now);
  let nxt="";if(nx){const ms=new Date(nx.e.at).getTime()-now,h=Math.floor(ms/36e5),dd=Math.floor(h/24);
   const cd=dd>0?`${dd}d ${h%24}h`:h>0?`${h}h ${Math.floor(ms%36e5/6e4)}m`:`${Math.floor(ms/6e4)} min`;
-  nxt=`<button type="button" class="gl" ${nx.e.tk?`data-tk="${nx.e.tk}"`:`data-goday="${nx.k}"`}>${evTile(nx.e)}<span class="gt"><span class="gk">Next · ${nx.k===tk?"":fmt(nx.k)+", "}${esc(nx.e.t)}</span><b>${esc(nx.e.h)}</b></span><span class="gcd">${cd}</span></button>`}
+  nxt=`<button type="button" class="nc-next" ${nx.e.tk?`data-tk="${nx.e.tk}"`:`data-goday="${nx.k}"`}><span class="nl">Next, ${nx.k===tk?"":fmt(nx.k)+", "}${esc(nx.e.t)}</span><b>${esc(nx.e.h)}</b><span class="cd">${cd}</span>${nx.e.tk&&TK[nx.e.tk]?`<span class="ns">${esc(TK[nx.e.tk].sub||"")}</span>`:""}</button>`}
  const stT=st&&TK[st.tk];
- const tonight=post?"":`<button type="button" class="gl" ${gap&&window.claude&&window.claude.use?`data-act="ask:Find me the best option to stay tonight given my plans and next morning."`:`id="homeBtn2"`}><span class="et" style="--tc:${gap?"var(--red)":st?st.c:"var(--hm)"}">${ICON.stay}</span><span class="gt"><span class="gk">Tonight</span><b>${gap?"Nothing booked yet":esc(st?st.n:"")}</b></span><span class="ggo">${gap?"Sort it":"Take me home"} ›</span></button>`;
+ const tonight=post?"":`<button type="button" class="nc-tile${gap?" warn":""}" ${gap&&window.claude&&window.claude.use?`data-act="ask:Find me the best option to stay tonight given my plans and next morning."`:`id="homeBtn2"`}><span>Tonight</span><b>${gap?"Nothing booked":esc(st?st.n:"")}</b><em>${gap?"Sort it":"Take me home"} ›</em></button>`;
  const i=KEYS.indexOf(tk),tday=typeof allExp==="function"?allExp().filter(e=>e.date===tk).reduce((s,e)=>s+myShare(e),0):0;
  const prevK=KEYS[i-1],nextK=KEYS[i+1],shortT=k=>{const t=DAYS[k].cls&&T.school.notes[k]?T.school.notes[k].split(" (")[0]:DAYS[k].cls?"Class day":DAYS[k].p;return t.length>26?t.slice(0,25).trim()+"…":t};
  const LET={ic:"IC",os:"OS",tk:"TK",se:"SE",je:"JE",hm:"SG"},cap=PH[dkey(tk)];
- $("#v-today").innerHTML=`<div class="hero3">${dpic(tk)}<div class="ov"></div><div class="wx" id="wx"></div><div class="hd wrap">${pre?"Starts "+fmt(tk):fmt(tk)}</div></div>
- <div class="wrap"><div class="eki" style="--lc:var(--${leg.k})"><div class="ek-top"><span class="ek-num" aria-label="Day ${n} of ${KEYS.length}"><i>${LET[leg.k]||""}</i>${String(n).padStart(2,"0")}</span><span class="ek-nm"><b lang="${leg.cc==="JP"?"ja":"ko"}">${esc(leg.loc||leg.n)}</b><span>${esc(leg.n)}${prevK&&DAYS[prevK].l!==d.l&&LN[DAYS[prevK].l]?`, arriving from ${esc(LN[DAYS[prevK].l])}`:""}</span></span></div><div class="ek-band"></div>
- <div class="ek-nb">${prevK?`<button type="button" data-goday="${prevK}"><span class="ar">◀</span><span><b>${fmt(prevK).slice(0,6)}</b>${esc(shortT(prevK))}</span></button>`:`<span></span>`}${nextK?`<button type="button" data-goday="${nextK}"><span><b>${fmt(nextK).slice(0,6)}</b>${esc(shortT(nextK))}</span><span class="ar">▶</span></button>`:`<span></span>`}</div></div>
- <h2 class="dtitle">${esc(post?"Welcome home":d.p)}</h2><p class="dsub">Day ${n} of ${KEYS.length}${cap?`. Photo: ${esc(cap.t)}`:""}</p></div>
- <div class="wrap lift">${window.claude&&window.claude.use?`<button type="button" class="askbar" data-act="ask:"><span class="spark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z"/><path d="M9.6 8.2a2.4 2.4 0 1 1 3.2 2.3c-.5.2-.8.6-.8 1.1v.3M12 14.2v.1"/></svg></span><span>Ask about today, tickets, money…</span></button>`:""}${alertsHTML()}${nxt||tonight?`<div class="card glance">${nxt}${tonight}</div>`:""}
+ document.documentElement.style.setProperty("--acc",`var(--${leg.k})`);
+ const arr=prevK&&DAYS[prevK].l!==d.l&&LN[DAYS[prevK].l]?LN[DAYS[prevK].l]:"";
+ const tmr=nextK?`<button type="button" class="nc-tile" data-goday="${nextK}"><span>Tomorrow</span><b>${esc(shortT(nextK))}</b><em>${fmt(nextK)} ›</em></button>`:"";
+ $("#v-today").innerHTML=`<div class="nc-hero">${dpic(tk)}<div class="ov"></div><div class="nc-tx wrap"><div class="nc-meta"><span>${pre?"Starts "+fmt(tk):fmt(tk)}, day ${n} of ${KEYS.length}</span><span class="nc-wx" id="wx"></span></div><h1 class="nc-city">${esc(post?"Home":leg.n)}</h1><p class="nc-sub">${esc(post?"Welcome home":d.p)}${arr?`<span class="nc-arr">Arriving from ${esc(arr)}</span>`:""}</p></div></div>
+ <div class="wrap lift">${window.claude&&window.claude.use?`<button type="button" class="askbar" data-act="ask:"><span class="spark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z"/><path d="M9.6 8.2a2.4 2.4 0 1 1 3.2 2.3c-.5.2-.8.6-.8 1.1v.3M12 14.2v.1"/></svg></span><span>Ask about today, tickets, money…</span></button>`:""}${alertsHTML()}${nxt}${tonight||tmr?`<div class="nc-two">${tonight}${tmr}</div>`:""}
  <div class="card sec"><div class="hrow"><h3>${pre?"Day 1":"Today's plan"}</h3>${d.c?`<span class="chip">~${esc(d.c.replace("~",""))}</span>`:""}</div>${d.route?`<a class="btn route" href="${d.route}" target="_blank" rel="noopener">${MODE.walk} See today's route on the map ↗</a>`:""}${T.school.notes[tk]&&d.cls?`<div class="chip s-todo" style="margin-top:8px">${esc(T.school.notes[tk])}</div>`:""}
  <ul class="sched">${d.e.length?schedHTML(tk,d.e):`<li class="ev2"><span class="t">All day</span><div class="eb"><div class="eh"><span class="et" style="--tc:var(--blue)">${ICON.event}</span><div><div class="h">A free day, all yours</div><div class="d">Pick something from Places, or wander.</div></div></div></div></li>`}</ul>
  ${pl.length?`<div class="pl-h">Planned places</div><div class="hscroll">`+pl.map(p=>`<button type="button" class="pcard sm2" data-place="${p[0]}">${pic(p[0],p[1])}<span class="pt"><b>${esc(p[3])}</b></span></button>`).join("")+`</div>`:""}
  ${d.f?`<p class="sm" style="margin:10px 0 0"><span class="chip s-free">Free</span> ${esc(d.f)}</p>`:""}</div>
- <div class="sec"><div class="hrow"><h3>The days ahead</h3><span class="sm mute">swipe</span></div><div class="hscroll">${KEYS.slice(i+1,i+9).map(k=>{const x=DAYS[k],dt=parse(k),todo=x.e.some(e=>e.s==="todo");return `<button type="button" class="wk2" data-goday="${k}">${dpic(k)}<span class="ov"></span><span class="dd"><b>${dt.getDate()}</b>${DOW[dt.getDay()]}</span>${todo?`<span class="warn">To book</span>`:""}<span class="wt">${esc(x.cls&&T.school.notes[k]?T.school.notes[k].split(" (")[0]:x.p)}</span></button>`}).join("")}</div></div>
+ <div class="sec"><div class="hrow"><h3>Coming up</h3></div><div class="hscroll">${KEYS.slice(i+1,i+9).map(k=>{const x=DAYS[k],dt=parse(k),todo=x.e.some(e=>e.s==="todo");return `<button type="button" class="wk2" data-goday="${k}">${dpic(k)}<span class="ov"></span><span class="dd"><b>${dt.getDate()}</b>${DOW[dt.getDay()]}</span>${todo?`<span class="warn">To book</span>`:""}<span class="wt">${esc(x.cls&&T.school.notes[k]?T.school.notes[k].split(" (")[0]:x.p)}</span></button>`}).join("")}</div></div>
  </div>`;
  weather(leg);
 }
@@ -874,87 +874,110 @@ else{LOCKED=true;const L=$("#lock");const saved=store.get("hz-pass",null);let PA
 }
 </script>
 
-<style id="theme2">
-/* THEME 2: the trip is a train line. Platform grey, signage ink, one real transit-line colour per city. */
-:root{--fd:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;--fb:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--fj:"Hiragino Sans","Hiragino Kaku Gothic ProN","Apple SD Gothic Neo","Noto Sans JP","Noto Sans KR",sans-serif;
- --bg:light-dark(#eef0f2,#0d1014);--card:light-dark(#ffffff,#171b21);--ink:light-dark(#18202c,#eceff3);--mute:light-dark(#5c6576,#9aa3b0);--line:light-dark(#dcdfe4,#29303a);--soft:light-dark(#e4e7eb,#20262e);
- --red:light-dark(#d7261e,#ff6a5f);--blue:light-dark(#0a5bab,#82b4ff);--ok:light-dark(#137a45,#5fd396);--warn:light-dark(#a54f00,#ffb562);
- --ic:#0090d2;--os:#e44d93;--tk:#3f9a35;--se:#0052a4;--je:#f08300;--hm:#6b7380;--sg:#6b7380;--sh:none}
-:root:not([data-theme=light]),:root[data-theme=dark]{--sh:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sh:none}}
-body{font-family:var(--fb);letter-spacing:-.005em}
-h1,h2,h3{font-family:var(--fd);font-weight:700;letter-spacing:-.018em}
-.card{border-radius:14px;box-shadow:none}
-button,.btn{border-radius:10px}
+<style id="theme3">
+/* THEME 3: Night city. Deep navy, neon city photos, frosted panels; each city glows its own colour (--acc follows today's city). */
+:root,:root[data-theme]{color-scheme:dark!important;
+ --fd:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Helvetica Neue",Arial,sans-serif;--fb:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif;--fj:"Hiragino Sans","Hiragino Kaku Gothic ProN","Apple SD Gothic Neo","Noto Sans JP","Noto Sans KR",sans-serif;
+ --bg:#0a0e19;--card:#121827;--glass:rgba(255,255,255,.065);--gline:rgba(255,255,255,.11);--ink:#f2f4f8;--mute:#98a2b6;--line:#232b3c;--soft:#1a2131;
+ --red:#ff5d62;--blue:#8db4ff;--ok:#4fd98b;--warn:#ffb15c;--sh:none;
+ --ic:#23b8f0;--os:#ff4fa3;--tk:#58d462;--se:#4d8dff;--je:#ffa133;--hm:#a0a8b8;--sg:#a0a8b8;--acc:#ff4fa3}
+html,body{background:var(--bg)}
+body{font-family:var(--fb);color:var(--ink);letter-spacing:-.005em}
+h1,h2,h3{font-family:var(--fd);font-weight:750;letter-spacing:-.022em}
+a{color:var(--blue)}
+.card{background:var(--glass);border:1px solid var(--gline);border-radius:20px;box-shadow:none}
+button,.btn,select,input{border-radius:12px}
+button,.btn{background:var(--glass);border-color:var(--gline);color:var(--ink)}
+.btn.pri,button.pri{background:#fff;color:#0a0e19;border-color:#fff}
+select,input{background:var(--soft);border-color:var(--line);color:var(--ink)}
+.chip{background:var(--glass);color:var(--ink)}
+.pill[aria-pressed=true],.seg button[aria-pressed=true]{background:#fff;color:#0a0e19;border-color:#fff}
 /* header */
-.bar{background:color-mix(in srgb,var(--bg) 90%,transparent);border-bottom-color:transparent}
-.bar h1{font-size:22px;letter-spacing:-.02em}
-.menub{border:0;background:none;width:40px}
-.homeb{background:none;color:var(--ink);border:1.5px solid var(--ink);border-radius:9px;min-height:34px;padding:0 10px;font-size:14px;font-weight:650;gap:5px}
-.sos{background:none!important;color:var(--red)!important;border:1.5px solid var(--red)!important;border-radius:9px!important;min-height:34px!important;font-weight:800;letter-spacing:.04em;box-shadow:none!important}
+.bar{background:rgba(10,14,25,.72);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(255,255,255,.06)}
+.bar h1{font-size:22px;font-weight:800;letter-spacing:-.03em}
+.menub{border:0;background:none;width:40px;color:var(--ink)}
+.homeb{background:var(--glass);color:var(--ink);border:1px solid var(--gline);border-radius:99px;min-height:34px;padding:0 12px;font-size:14px;font-weight:650;gap:5px}
+.sos{background:rgba(255,93,98,.14)!important;color:#ff7b7f!important;border:1px solid rgba(255,93,98,.45)!important;border-radius:99px!important;min-height:34px!important;font-weight:800;letter-spacing:.04em;box-shadow:none!important}
 /* tab bar */
-.tabbar{background:color-mix(in srgb,var(--card) 94%,transparent)}
-.tabbar button[aria-current=page] svg{color:var(--ink)}
-.tabbar button[aria-current=page]{color:var(--ink);font-weight:700}
-.tabbar button{color:color-mix(in srgb,var(--mute) 85%,transparent)}
-/* Today: photo + station-name board */
-.hero3{position:relative;height:clamp(200px,52vw,320px);overflow:hidden;margin-top:-14px;background:var(--soft)}
-.hero3>img,.hero3>.pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero3 .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,0) 38%)}
-.hero3 .hd{position:absolute;left:0;right:0;top:12px;color:#fff;font-size:15px;font-weight:650;text-shadow:0 1px 8px rgba(0,0,0,.45)}
-.hero3 .wx{top:10px}
-.eki{position:relative;z-index:2;margin-top:-58px;background:light-dark(#fff,#1d232c);color:var(--ink);border-radius:4px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 30px rgba(10,20,40,.16)}
-.ek-top{display:flex;align-items:center;justify-content:center;gap:16px;padding:16px 16px 12px}
-.ek-num{flex:none;width:54px;height:54px;border:4.5px solid var(--lc);border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 21px/1 var(--fd);font-variant-numeric:tabular-nums;letter-spacing:-.02em;background:light-dark(#fff,#1d232c)}
-.ek-num i{font-style:normal;font-size:13px;font-weight:800;line-height:1;margin-bottom:2px}
-.ek-nm b{display:block;font:700 clamp(36px,11vw,50px)/1 var(--fj);letter-spacing:.06em}
-.ek-nm span{display:block;font:600 15px/1.25 var(--fd);color:var(--mute);margin-top:5px}
-.ek-band{height:11px;background:var(--lc)}
-.ek-nb{display:grid;grid-template-columns:1fr 1fr}
-.ek-nb button{border:0;border-radius:0;background:none;color:var(--mute);min-height:50px;padding:6px 12px;justify-content:flex-start;align-items:center;gap:8px;text-align:left;font-size:12.5px;line-height:1.25;font-weight:500}
-.ek-nb button:last-child{justify-content:flex-end;text-align:right;border-left:1px solid var(--line)}
-.ek-nb b{display:block;color:var(--ink);font-size:13.5px;font-weight:700}
-.ek-nb .ar{color:var(--lc);font-size:11px;flex:none}
-.hero3 .wx{left:auto!important;right:12px;top:10px}
-.dtitle{font:700 27px/1.14 var(--fd);letter-spacing:-.022em;margin:20px 0 4px;text-wrap:balance}
-.dsub{margin:0 0 16px;color:var(--mute);font-size:13.5px}
-/* ask: a plain field, no sparkle */
-.askbar,.lift .askbar{background:var(--soft);border:0;border-radius:12px;min-height:46px;color:var(--mute);box-shadow:none;font-weight:450;margin-bottom:12px}
-.askbar .spark,.askh .spark{background:none;color:var(--ink);width:22px;height:22px;border-radius:0}
+.tabbar{background:rgba(10,14,25,.82);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border-top:1px solid rgba(255,255,255,.07)}
+.tabbar button{color:#6f7990;background:none}
+.tabbar button[aria-current=page],.tabbar button[aria-current=page] svg{color:var(--acc)}
+.tabbar button[aria-current=page]{font-weight:700}
+/* Today hero */
+.nc-hero{position:relative;height:clamp(400px,104vw,520px);margin-top:-14px;overflow:hidden}
+.nc-hero>img,.nc-hero>.pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nc-hero .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,25,.45) 0%,rgba(10,14,25,0) 26%,rgba(10,14,25,.35) 55%,rgba(10,14,25,.92) 84%,#0a0e19 100%)}
+.nc-tx{position:absolute;left:0;right:0;bottom:6px}
+.nc-meta{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:550;color:#d3d8e4}
+.nc-wx{display:none;font-weight:600}
+.nc-city{font:850 clamp(58px,17vw,84px)/.92 var(--fd);letter-spacing:-.045em;color:#fff;margin:6px 0 8px;text-shadow:0 0 34px color-mix(in srgb,var(--acc) 70%,transparent),0 0 2px rgba(0,0,0,.3)}
+.nc-sub{margin:0;font-size:16.5px;line-height:1.35;color:#d3d8e4;font-weight:500}
+.nc-arr{display:block;margin-top:4px;font-size:13.5px;color:var(--acc);font-weight:650}
+.lift{margin-top:16px}
+/* next + tiles */
+.nc-next{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l c" "b c" "s c";align-items:center;width:100%;text-align:left;justify-content:stretch;background:var(--glass);border:1px solid var(--gline);border-radius:22px;padding:16px 18px;min-height:0;margin-bottom:10px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.nc-next .nl{grid-area:l;font-size:12.5px;font-weight:700;color:var(--acc)}
+.nc-next b{grid-area:b;font-size:19px;font-weight:750;letter-spacing:-.02em;line-height:1.25;margin-top:2px}
+.nc-next .ns{grid-area:s;font-size:13px;color:var(--mute);margin-top:2px}
+.nc-next .cd{grid-area:c;font:850 30px/1 var(--fd);letter-spacing:-.04em;font-variant-numeric:tabular-nums;padding-left:12px;white-space:nowrap}
+.nc-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.nc-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:2px;background:var(--glass);border:1px solid var(--gline);border-radius:18px;padding:12px 14px;min-height:0}
+.nc-tile span{font-size:12.5px;color:var(--mute);font-weight:550}
+.nc-tile b{font-size:15.5px;font-weight:720;line-height:1.25;letter-spacing:-.01em}
+.nc-tile em{font-style:normal;font-size:12.5px;color:var(--acc);font-weight:650;margin-top:4px}
+.nc-tile.warn{border-color:rgba(255,93,98,.5);background:rgba(255,93,98,.1)}.nc-tile.warn em{color:#ff7b7f}
+/* ask */
+.askbar,.lift .askbar{background:var(--glass);border:1px solid var(--gline);border-radius:16px;min-height:48px;color:var(--mute);box-shadow:none;font-weight:450;margin-bottom:10px}
+.askbar .spark,.askh .spark{background:none;color:var(--acc);width:22px;height:22px;border-radius:0}
 .askh .spark{width:28px;height:28px}.askh .spark svg{width:26px;height:26px}
-.askbar.mini{background:none;border:1.5px dashed var(--line);color:var(--ink)}
-.msg.a{background:var(--card);box-shadow:none;border:1px solid var(--line)}
-.msg.u{background:var(--ink)}
-.chips2 button{box-shadow:none;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-.askf input{box-shadow:none;border:1px solid var(--line);border-radius:12px}
-/* reminders: a notice board, colour bar per kind */
-.alerts .al{grid-template-columns:minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-left:0;border-radius:12px;box-shadow:none;position:relative;padding:13px 14px 13px 18px}
-.alerts .al::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ac)}
+.askbar.mini{background:none;border:1.5px dashed var(--gline);color:var(--ink)}
+.msg.a{background:var(--glass);box-shadow:none;border:1px solid var(--gline)}
+.msg.u{background:var(--acc);color:#fff}
+.chips2 button{box-shadow:none;border:1px solid var(--gline);border-radius:14px;background:var(--glass)}
+.askf{background:var(--bg)}.askf input{box-shadow:none;border:1px solid var(--gline);border-radius:14px;background:var(--soft)}
+/* reminders */
+.alerts{margin:0 0 10px}
+.alerts .al{grid-template-columns:minmax(0,1fr);background:var(--glass);border:1px solid var(--gline);border-left:0;border-radius:18px;box-shadow:none;position:relative;padding:14px 16px 14px 20px;overflow:hidden}
+.alerts .al::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac);box-shadow:0 0 14px var(--ac)}
 .alerts .al>.et{display:none}
-.al b{font-size:16px}.al span{font-size:13.5px}
-.aa button{border-radius:8px;min-height:34px;font-size:13.5px;font-weight:600}
-.aa button:first-child{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.almore{padding:0 4px;margin-top:4px}
-/* next + tonight */
-.glance{padding:2px 16px;border-radius:12px}
-.gk{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500}
-.gl .et{border-radius:10px}
-.gcd{font:700 18px/1 var(--fd)}
-/* schedule + cards: hairlines, not shadows */
-.sec>h3,.hrow h3{font-size:19px}
-.lban2,.pcard,.wk2,.bp,.pt2,.day2{box-shadow:none!important}
+.al b{font-size:16px}.al span{font-size:13.5px;color:var(--mute)}
+.aa button{border-radius:99px;min-height:34px;font-size:13.5px;font-weight:650;padding:0 14px}
+.aa button:first-child{background:#fff;color:#0a0e19;border-color:#fff}
+.almore{background:none;border:0;padding:0 4px;margin-top:6px;color:var(--mute)}
+.sheet .alerts .al+.al{margin-top:8px}
+/* sections, schedule */
+.sec>h3,.hrow h3{font-size:20px;letter-spacing:-.025em}
+.sched li{border-bottom-color:var(--line)}
+.sched li.nx::before{background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.nxl{color:var(--acc)!important}
+.route,.btn.route{background:var(--soft)}
+.jy{background:var(--soft);border-color:var(--line)}
+.ji.node .r::before{background:var(--bg);border-color:var(--ink)}
+/* photo cards */
+.wk2,.pcard,.lban2,.dth,.psi{border-radius:20px!important;box-shadow:none!important}
+.wk2 .ov,.pcard::after{background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(5,8,16,.85))}
 .lban2 .lt2,.hero2 .lt{display:none}
-.day2{border-radius:12px}
-.pcard{border-radius:12px}
-.bp{border-radius:12px}
-/* spend: flat ink button instead of a red-pink gradient */
-.add-big{background:var(--ink);color:var(--bg);box-shadow:none;border-radius:14px}
-.fab{background:var(--ink);color:var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.22);width:56px;height:56px}
+.day2{background:var(--glass);border:1px solid var(--gline);border-radius:20px;box-shadow:none!important}
+.day2.today{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 24px color-mix(in srgb,var(--acc) 30%,transparent)!important}
+/* tickets */
+.bp,.pt2{background:var(--glass)!important;border:1px solid var(--gline)!important;border-radius:20px!important;box-shadow:none!important;color:var(--ink)}
+.bp .bpt{background:var(--c)!important;color:#fff}
+.bp .bpb{border-top-color:var(--line)!important}
+.taxi button{background:var(--glass);border-color:var(--gline)}
+.qrc{background:#fff!important;color:#0a0e19}
+.ref{background:var(--glass);border-color:var(--gline)}
+/* spend */
+.add-big,.add-big.pri,button.add-big{background:var(--acc);border-color:transparent;color:#fff;box-shadow:0 0 30px color-mix(in srgb,var(--acc) 35%,transparent);border-radius:20px}
+.fab{background:var(--acc);color:#fff;box-shadow:0 0 24px color-mix(in srgb,var(--acc) 55%,transparent);width:56px;height:56px}
 /* sheets */
-.sheet .pn{border-radius:16px 16px 0 0}
-@media (min-width:800px){.hero3{max-width:728px;margin:8px auto 0;border-radius:6px;height:300px}.eki{margin-top:-64px}}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .eki{box-shadow:0 0 0 1px #2c333e,0 10px 30px rgba(0,0,0,.4)}}
-:root[data-theme=dark] .eki{box-shadow:0 0 0 1px #2c333e,0 10px 30px rgba(0,0,0,.4)}
+.sheet .bd{background:rgba(3,5,10,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sheet .pn{background:#0f1423;border-radius:24px 24px 0 0;border-top:1px solid var(--gline)}
+.sheet .x{background:var(--glass);color:var(--ink)}
+/* desktop */
+@media (min-width:800px){.nc-hero{height:440px;max-width:760px;margin:10px auto 0;border-radius:24px}.nc-tx{padding:0 24px}}
+
+.pic:not(img){background:radial-gradient(120% 90% at 30% 20%,color-mix(in srgb,var(--pc,var(--acc)) 60%,#0a0e19),#0a0e19)!important}
+
 </style>
 </body>
 </html>
